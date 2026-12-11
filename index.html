@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Subtraction with Blocks: See the Borrowing</title>
+<meta name="description" content="Watch base-ten blocks and digits move step by step in subtraction with regrouping: break a ten into ten ones, +10 on the ones, -1 on the tens.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--paper:oklch(0.99128 0.00285 84.559);--ink:oklch(0.24337 0.05773 285.679);--muted:oklch(0.47551 0.04965 288.792);--blue:oklch(0.55195 0.24685 266.158);
+--mint:oklch(0.95257 0.03256 179.966);--peri:oklch(0.94961 0.02379 270.343);--peach:oklch(0.95058 0.03531 68.747);--lav:oklch(0.94058 0.03292 299.076);
+--gold:oklch(0.86079 0.16341 87.127);--teal:oklch(0.74492 0.13748 175.387);--green:oklch(0.5816 0.10701 175.737);--coral:oklch(0.6968 0.19784 12.932);--line:oklch(0.9 0.02 285);
+--hund:oklch(0.62 0.2 300);--ten:oklch(0.58 0.22 266);--one:oklch(0.8 0.16 80)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Plus Jakarta Sans",system-ui,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:18px 18px 60px}
+.head{position:relative;overflow:hidden;background:var(--peri);border-radius:30px;padding:26px 32px 22px}
+.head:before{content:"";position:absolute;width:230px;height:230px;border-radius:50%;background:var(--gold);right:-60px;top:-90px;opacity:.55}
+.head:after{content:"";position:absolute;width:150px;height:150px;border-radius:50%;background:var(--teal);right:150px;bottom:-90px;opacity:.45}
+.head>*{position:relative;z-index:1}
+.pill{display:inline-block;background:#fff;border-radius:999px;padding:4px 12px;font:800 11px Nunito;letter-spacing:.12em;color:var(--blue)}
+h1{font:900 clamp(26px,4vw,40px)/1.1 Nunito;margin:10px 0 6px}
+.head p{margin:0;color:var(--muted);max-width:720px}
+.pick{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:16px 0 4px}
+.chip{border:none;border-radius:999px;padding:8px 14px;font:800 15px Nunito;cursor:pointer;background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(30,36,64,.08);transition:transform .15s ease-out}
+.chip:hover{transform:translateY(-2px)}.chip.on{background:var(--blue);color:#fff}
+.own{display:flex;gap:6px;align-items:center;font-weight:700}
+.own input{width:74px;padding:8px 10px;border-radius:12px;border:2px solid var(--line);font:800 16px Nunito;text-align:center}
+.grid{display:grid;grid-template-columns:330px 1fr;gap:18px;margin-top:14px}
+@media(max-width:860px){.grid{grid-template-columns:1fr}}
+.card{background:#fff;border-radius:26px;padding:18px 20px;box-shadow:0 2px 6px rgba(30,36,64,.05),0 18px 40px -18px rgba(47,91,234,.18)}
+.lbl{font:900 12px Nunito;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.paper{display:grid;justify-content:end;font:900 58px/1 Nunito;padding-right:6px}
+.prow{display:flex;justify-content:flex-end;align-items:flex-end}
+.cell{width:62px;text-align:center;position:relative;transition:background .3s}
+.cell.focus{background:var(--peach);border-radius:12px}
+.marks{height:64px;display:flex;flex-direction:column-reverse;align-items:center;justify-content:flex-start;font-size:24px;line-height:1.05;color:var(--coral)}
+.marks span.old{text-decoration:line-through;text-decoration-thickness:3px;color:var(--muted)}
+.big.old{text-decoration:line-through;text-decoration-thickness:5px;text-decoration-color:var(--coral);color:var(--muted)}
+.minus{width:40px;text-align:center}
+.bar{border-top:5px solid var(--ink);margin:8px 0 6px}
+.ans{color:var(--green);min-height:58px}
+.ans .cell span{display:inline-block;animation:pop .45s ease-out}
+.say{margin-top:14px;background:var(--mint);border-radius:18px;padding:12px 16px;font-size:17px;line-height:1.5;min-height:110px}
+.say b{color:var(--blue)}
+.step{font:800 13px Nunito;color:var(--muted);margin-top:10px}
+.btns{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.btn{border:none;border-radius:14px;padding:11px 18px;font:900 16px Nunito;cursor:pointer;background:var(--soft,#eef1ff);color:var(--ink);transition:transform .15s ease-out}
+.btn:active{transform:scale(.97)}.btn.main{background:var(--blue);color:#fff}.btn[disabled]{opacity:.4;cursor:not-allowed}
+.board{display:grid;grid-template-columns:auto 1fr 1fr;gap:12px;min-height:420px}
+.board.two{grid-template-columns:1fr 1fr}
+.col{border-radius:20px;padding:12px;position:relative;transition:box-shadow .3s}
+.col.h{background:var(--lav)}.col.t{background:var(--peri)}.col.o{background:var(--peach)}
+.col.focus{box-shadow:0 0 0 4px var(--blue) inset}
+.col h3{margin:0 0 8px;font:900 15px Nunito;display:flex;justify-content:space-between}
+.col h3 .n{background:#fff;border-radius:999px;padding:0 10px}
+.blocks{display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start}
+.flat{width:66px;height:66px;border-radius:5px;background:var(--hund);background-image:linear-gradient(rgba(255,255,255,.45) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.45) 1px,transparent 1px);background-size:6.6px 6.6px;position:relative}
+.rod{width:16px;height:150px;border-radius:4px;background:var(--ten);background-image:linear-gradient(rgba(255,255,255,.6) 1.5px,transparent 1.5px);background-size:16px 15px;position:relative}
+.cube{width:26px;height:26px;border-radius:5px;background:var(--one);position:relative}
+.ones .blocks{display:grid;grid-template-columns:repeat(5,26px);gap:6px}
+.x{opacity:.35}
+.x:after{content:"";position:absolute;inset:-3px;background:linear-gradient(to top right,transparent calc(50% - 2px),var(--coral) calc(50% - 2px),var(--coral) calc(50% + 2px),transparent calc(50% + 2px))}
+.fly{animation:fly .55s cubic-bezier(.2,.8,.3,1.2) both}
+.crack{animation:crack .7s ease-in forwards}
+.xin{animation:xin .4s ease-out both}
+@keyframes fly{from{transform:translate(-120px,-30px) scale(.2) rotate(-30deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes crack{0%{transform:none}15%{transform:rotate(-6deg)}30%{transform:rotate(6deg)}45%{transform:rotate(-6deg)}60%{transform:rotate(0) scale(1.1);opacity:1}100%{transform:scale(.2) translateX(60px);opacity:0}}
+@keyframes xin{from{transform:scale(1.25)}to{transform:none}}
+@keyframes pop{from{transform:scale(1.8);opacity:0}to{transform:none;opacity:1}}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--muted);margin-top:10px;align-items:center}
+.legend i{display:inline-block;vertical-align:middle;margin-right:6px}
+.rule{margin-top:14px;background:var(--lav);border-radius:18px;padding:12px 16px;font-size:15px;line-height:1.55}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head"><span class="pill">SUBTRACTION WITH REGROUPING</span><h1>See the Borrowing: Blocks and Numbers Move Together</h1>
+  <p>Pick a problem and press <b>Next step</b>. Watch a ten break into ten ones. That is the <b>+10 on the ones</b> and the <b>−1 on the tens</b>.</p></div>
+  <div class="pick" id="pick"></div>
+  <div class="grid">
+    <div class="card">
+      <div class="lbl">On paper</div>
+      <div id="paper"></div>
+      <div class="say" id="say"></div>
+      <div class="step" id="stepn"></div>
+      <div class="btns"><button class="btn" id="back">← Back</button><button class="btn main" id="next">Next step →</button><button class="btn" id="restart">Start over</button></div>
+      <div class="rule"><b>The rule:</b> not enough on top? Go next door and break one.<br>Ones get <b>+10</b>. The tens digit on top gets <b>−1</b> (cross it out, write the smaller number above).</div>
+    </div>
+    <div class="card">
+      <div class="lbl">With blocks (the top number)</div>
+      <div class="board" id="board"></div>
+      <div class="legend"><span><i class="flat" style="width:18px;height:18px;background-size:1.8px 1.8px"></i>hundred = 100</span><span><i class="rod" style="width:7px;height:28px;background-size:7px 2.8px"></i>ten = 10</span><span><i class="cube" style="width:14px;height:14px"></i>one = 1</span><span><i class="cube x" style="width:14px;height:14px"></i>taken away</span></div>
+    </div>
+  </div>
+</div>
+<script>
+const P=[[58,23],[42,17],[63,28],[50,24],[81,45],[72,38],[352,127],[528,164],[423,157],[812,365],[500,238]];
+const $=id=>document.getElementById(id);
+function el(t,c,h,p){const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;if(p)p.appendChild(e);return e;}
+let S=[],k=0,A=0,B=0,three=false;
+function build(a,b){
+  A=a;B=b;three=a>=100;
+  const d=n=>[Math.floor(n/100),Math.floor(n/10)%10,n%10];
+  let [h,t,o]=d(a);const [H,T,O]=d(b);
+  const st={h,t,o,xH:0,xT:0,xO:0,mk:{h:[h],t:[t],o:[o]},ans:[null,null,null],fresh:{h:0,t:0,o:0},focus:null,anim:null};
+  S=[];const push=(say,ch)=>{const s=JSON.parse(JSON.stringify(st));s.say=say;S.push(s);st.fresh={h:0,t:0,o:0};st.anim=null;};
+  push(`Here is the top number, <b>${a}</b>. ${three?`That is ${h} hundreds, `:''}${t} tens and ${o} ones. We will take away <b>${b}</b>.`);
+  st.focus='o';
+  push(`<b>Ones first</b> (always start on the right). We need ${o} − ${O}.`);
+  if(o<O){
+    push(`Can we take ${O} ones away from ${o}? <b>No!</b> There are not enough ones. We must <b>borrow</b> from the tens next door.`);
+    if(t===0){
+      st.focus='t';
+      push(`Uh oh, the tens are <b>0</b>. Nothing to borrow! So the tens borrow first from the hundreds.`);
+      st.anim='h';h--;t+=10;st.h=h;st.t=t;st.mk.h.push(h);st.mk.t.push(t);st.fresh.t=10;
+      push(`Break 1 hundred into 10 tens. Hundreds: ${h+1} → <b>${h}</b>. Tens: 0 → <b>10</b>.`);
+      st.focus='o';
+    }
+    st.anim='t';t--;o+=10;st.t=t;st.o=o;st.mk.t.push(t);st.mk.o.push(o);st.fresh.o=10;
+    push(`Break 1 ten into 10 ones. Tens: ${t+1} → <b>${t}</b> (that is the <b>−1</b>). Ones: ${o-10} → <b>${o}</b> (that is the <b>+10</b>). Same number, just smaller pieces!`);
+  }
+  st.xO=O;st.ans[2]=o-O;
+  push(`Now take away ${O} ones: <b>${o} − ${O} = ${o-O}</b>. Write ${o-O} under the ones.`);
+  st.focus='t';
+  push(`<b>Tens next.</b> We need ${t} − ${T}.`);
+  if(t<T){
+    push(`Can we take ${T} tens away from ${t}? <b>No!</b> Borrow from the hundreds next door.`);
+    st.anim='h';h--;t+=10;st.h=h;st.t=t;st.mk.h.push(h);st.mk.t.push(t);st.fresh.t=10;
+    push(`Break 1 hundred into 10 tens. Hundreds: ${h+1} → <b>${h}</b> (−1). Tens: ${t-10} → <b>${t}</b> (+10).`);
+  }
+  st.xT=T;st.ans[1]=t-T;
+  push(`Take away ${T} tens: <b>${t} − ${T} = ${t-T}</b>. Write ${t-T} under the tens.`);
+  if(three){
+    st.focus='h';st.xH=H;st.ans[0]=h-H;
+    push(`<b>Hundreds last.</b> Take away ${H}: <b>${h} − ${H} = ${h-H}</b>.`);
+  }
+  st.focus=null;
+  push(`Answer: <b>${a} − ${b} = ${a-b}</b>. Check by adding back: ${a-b} + ${b} = ${a} ✓`);
+}
+function paper(s,prev){
+  const box=$('paper');box.innerHTML='';const p=el('div','paper','',box);
+  const cols=three?['h','t','o']:['t','o'];const da=String(A).padStart(cols.length,' ');const db=String(B).padStart(cols.length,' ');
+  const top=el('div','prow','',p);el('div','minus','',top);
+  cols.forEach((c,i)=>{const m=s.mk[c];const cell=el('div','cell'+(s.focus===c?' focus':''),'',top);const mk=el('div','marks','',cell);
+    m.slice(1).forEach((v,j)=>{const sp=el('span',j<m.length-2?'old':'',String(v),mk);if(prev&&prev.mk[c].length<m.length&&j===m.length-2)sp.style.animation='pop .45s ease-out';});
+    el('div','big'+(m.length>1?' old':''),String(m[0]),cell);});
+  const bot=el('div','prow','',p);el('div','minus','−',bot);
+  cols.forEach((c,i)=>{el('div','cell'+(s.focus===c?' focus':''),db[i]===' '?'':db[i],bot);});
+  el('div','bar','',p);
+  const an=el('div','prow ans','',p);el('div','minus','',an);
+  cols.forEach(c=>{const i={h:0,t:1,o:2}[c];const v=s.ans[i];const cell=el('div','cell','',an);if(v!=null){const sp=el('span','',String(v),cell);if(prev&&prev.ans[i]!=null)sp.style.animation='none';}});
+}
+function board(s,prev){
+  const bd=$('board');bd.innerHTML='';bd.className='board'+(three?'':' two');
+  const spec=[['h','Hundreds','flat','hund'],['t','Tens','rod','tens'],['o','Ones','cube','ones']].filter(x=>three||x[0]!=='h');
+  spec.forEach(([c,name,kind,cls])=>{
+    const n=s[c],x=s['x'+c.toUpperCase()],f=s.fresh[c];
+    const col=el('div','col '+c+' '+cls+(s.focus===c?' focus':''),'',bd);
+    el('h3','',`${name} <span class="n">${n-x}${x?` <s style="color:var(--coral)">${n}</s>`:''}</span>`,col);
+    const bl=el('div','blocks','',col);
+    for(let i=0;i<n;i++){const b=el('div',kind,'',bl);
+      if(i>=n-f){b.classList.add('fly');b.style.animationDelay=((i-(n-f))*45)+'ms';}
+      if(i>=n-x){b.classList.add('x');if(!prev||prev['x'+c.toUpperCase()]<x)b.classList.add('xin');}}
+  });
+}
+function render(prev){const s=S[k];paper(s,prev);board(s,prev);$('say').innerHTML=s.say;$('stepn').textContent=`Step ${k+1} of ${S.length}`;$('back').disabled=k===0;$('next').disabled=k===S.length-1;}
+let busy=false;
+function next(){if(busy||k>=S.length-1)return;const prev=S[k],nx=S[k+1];
+  if(nx.fresh.o||nx.fresh.t){busy=true;const from=nx.fresh.o?'.col.t .rod':'.col.h .flat';const els=document.querySelectorAll(from);const last=els[els.length-1];if(last)last.classList.add('crack');
+    setTimeout(()=>{k++;render(prev);busy=false;},700);}
+  else{k++;render(prev);}}
+$('next').onclick=next;$('back').onclick=()=>{if(k>0){k--;render(null);}};$('restart').onclick=()=>{k=0;render(null);};
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight')next();if(e.key==='ArrowLeft'&&k>0){k--;render(null);}});
+function load(a,b){build(a,b);k=0;render(null);document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c.dataset.p===a+'-'+b));}
+const pk=$('pick');P.forEach(([a,b])=>{const c=el('button','chip',`${a} − ${b}`,pk);c.dataset.p=a+'-'+b;c.onclick=()=>load(a,b);});
+const own=el('span','own','Your own: <input id="ia" inputmode="numeric" value="604" aria-label="top number"> − <input id="ib" inputmode="numeric" value="257" aria-label="bottom number"> <button class="chip" id="go">Go</button>',pk);
+$('go').onclick=()=>{const a=parseInt($('ia').value,10),b=parseInt($('ib').value,10);if(!(a>=10&&a<=999&&b>=0&&b<a)){alert('Use a top number from 10 to 999 and a smaller bottom number.');return;}load(a,b);};
+load(42,17);
+</script>
+</body>
+</html>
